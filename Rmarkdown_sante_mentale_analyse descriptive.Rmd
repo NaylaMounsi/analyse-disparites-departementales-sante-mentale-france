@@ -1,0 +1,578 @@
+---
+title: Étude descriptive des disparités territoriales de prévalence de pathologies
+  psychiatriques et de la consommation de psychotropes en France métropolitaine
+author: "Nayla Mounsi"
+date: "2026-05-09"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    fig_caption: true
+  html_document: default
+---
+
+```{r include=FALSE}
+library(tidyverse)
+library(readxl)
+library(dbplyr)
+```
+Ce document présente les étapes de traitement et les codes utilisés pour construire la partie descriptive de l'étude portant sur les disparités territoriales de prévalence des pathologies psychiatriques et de la consommation de psychotropes en France métropolitaine. Afin de faciliter la lecture des résultats, l'analyse descriptive est réalisée à l'échelle régionale et départementale.
+
+
+L’indicateur de santé mentale correspond à un indicateur composite construit à partir des diagnostics des pathologies psychiatriques et de la consommation de traitements psychotropes (hors pathologie), issus des données de l’Assurance Maladie.
+
+
+# 1. Chargement et nettoyage des données
+
+## a. Chargement des données 
+
+```{r echo=TRUE, results='hide', message=FALSE}
+chemins_données<-"F:/Projet Data Analyst/Projet portfolio/Santé mentale/Dossier region"
+fichier_excel<-paste0(chemins_données,"/Base de données.xlsx")
+Données_régionnales<-read_excel(fichier_excel,sheet = "Base de données",col_names = T )
+```
+
+## b. Nettoyage des données 
+
+````{r echo=TRUE, results='hide', message=FALSE}
+# base regionale : Supressions des totaux France
+Données_régionnales2<-Données_régionnales %>%
+  rename(santé_mentale=`Indicateurs de santé mentale`) %>%
+  filter(!grepl("Total France",Région))
+
+  # Data frame tendance France 
+tendance_france<-Données_régionnales %>%
+  rename(santé_mentale=`Indicateurs de santé mentale`) %>%
+  filter(grepl("Total France",Région))
+str(tendance_france)
+tendance_france$année <- as.numeric(tendance_france$année)
+````
+
+````{r message=FALSE}
+#Construction d'un indice base 100 et calcul des taux de variation de l'indicateur
+tendance_france <- tendance_france %>%
+  mutate(santé_mentale_pct = santé_mentale * 100) %>% 
+  arrange(année) %>%
+  mutate(évolution_santé_mentale_base100 = santé_mentale / santé_mentale[1] * 100) %>% 
+  mutate(txvar_santé_mentale=(santé_mentale/lag(santé_mentale)-1)*100) %>% 
+mutate(txvar_santé_mentale2 = ifelse(is.na(txvar_santé_mentale), 0, txvar_santé_mentale))
+````
+# 2. Étude descriptive de la santé mentale en France
+
+## a. Évolution des pathologies et des traitements psychiatriques en France 
+
+````{r}
+ggplot(data=tendance_france, aes(x=année,y=évolution_santé_mentale_base100))+
+  geom_line(color="red",linewidth = 1.2)+
+  geom_point( color = "red", size = 2)+
+  
+  scale_x_continuous(breaks = c(2015,2017,2019,2021)) +
+  coord_cartesian(ylim = c(99.5, 103))+
+  
+  labs(
+    title = "Évolution des pathologies et des traitements psychiatriques en France\n(2015-2021)",
+   subtitle = "Indice base 100 en 2015",
+     x = " ",
+    y = "Pathologies et traitements base 100",
+    caption = "Source données : Assurance Maladie "
+   ) +
+  
+  theme_minimal()
+````
+
+## b. Statistiques descriptives de l'indicateur de santé mentale à l'échelle régionale
+````{r echo=FALSE}
+Interval_région_sm<-Données_régionnales2 %>% 
+  group_by(Région) %>% summarise(max_santé_mentale=max(santé_mentale),min_santé_mentale=min(santé_mentale)) 
+knitr::kable(Interval_région_sm,
+             col.names=c("Région","Prévalence max","Prévalence min"),
+               caption = "Prévalance regionale minimale et maximale de troubles psychiatriques ")
+````
+
+
+````{r echo=FALSE}
+resume_Moy_region<-Données_régionnales2 %>% 
+  group_by(Région) %>% 
+  summarise(moy_region=mean(santé_mentale)) %>% 
+  arrange(desc(moy_region)) 
+  knitr::kable(resume_Moy_region,
+               col.names=c("Région", "Moyenne régionnale"),caption="Indicateur moyen de santé mentale par région")
+````
+La moyenne de notre indicateur de santé mentale en France est de `r paste0(round(mean(tendance_france$santé_mentale, na.rm=TRUE),2)*100,"%")`
+
+## c. Cartographie des indicateurs à l'échelle départementale
+
+### Carte 1 : Répartition des pathologies et des traitements psychiatriques par département
+
+```{r echo=TRUE, results='hide', message=FALSE,warning=FALSE}
+
+  #1. Telechargement des départements français
+
+ library(sf)
+ library(geodata)
+  
+  dep_fr<-geodata::gadm(country = "FRA",level = 2,path = tempdir())
+  dep_fr <- st_as_sf(dep_fr)
+  
+  #2. Importation des données départementales
+
+chemin_données2<-"F:/Projet Data Analyst/Projet portfolio/Santé mentale/Dossier departement"
+fichier_dep<-paste0(chemin_données2,"/bdd departement.xlsx")
+données_departementales<-read_excel(fichier_dep,sheet = "bdd",col_names = T)
+  
+  #3. Vérification de la cohérence des noms de départements avant jointure
+setdiff(dep_fr$NAME_2, données_departementales$departement)
+dep_fr[grepl("Deux", dep_fr$NAME_2), ]
+données_departementales$departement[
+  données_departementales$departement == "Deux-sèvres"] <- "Deux-Sèvres"
+```
+ 
+
+Une incohérence est identifiée sur le département "Deux-sèvres",elle est corrigée afin d'assurer la jointure.
+  
+```{r echo=TRUE, results='hide', message=FALSE}  
+#4.Jointure de la carte et de la base
+fr_map <- dep_fr %>%
+left_join(données_departementales, by = c("NAME_2" = "departement"))
+  
+#Moyenne départementale de l'indicateur de santé mentale
+fr_map<-fr_map %>% 
+mutate(santé_psy_pct=`santé psy`*100)
+mean_dep<-mean(fr_map$`santé_psy_pct`, na.rm=TRUE)
+```
+
+````{r echo=TRUE}
+#Construction de la carte   
+ggplot(fr_map) +
+geom_sf(aes(fill = `santé_psy_pct`), color = "white", size = 0.1) +
+scale_fill_gradient2(
+low = "#00441B",
+mid= "#fffb00",
+high = "red",
+na.value = "grey80", 
+midpoint=mean_dep)+
+labs(
+title = "Répartition moyenne des pathologies et des traitements psychiatriques\npar département",
+fill = "Valeur en %",
+caption = "Source données: Assurance Maladie"
+    ) +
+theme_void()
+````  
+
+### Carte 2 : Répartition des pathologies et des traitements psychiatriques par département : 2015 vs 2021
+
+````{r echo=TRUE, results='hide', message=FALSE}
+
+#  Carte 2015 :
+donnée_dep_2015<-données_departementales %>% 
+filter(Année==2015)
+#Jointure  carte et base2015
+fr_map2015 <- dep_fr %>%
+left_join(donnée_dep_2015, by = c("NAME_2" = "departement")) %>% 
+mutate(`santé_psy_pct`=`santé psy`*100)
+  
+# Carte 2021 :
+donnée_dep_2021<-données_departementales %>% 
+filter(Année==2021)
+fr_map2021 <- dep_fr %>%
+left_join(donnée_dep_2021, by = c("NAME_2" = "departement")) %>% 
+mutate(`santé_psy_pct`=`santé psy`*100)
+  
+  #Eléments d'echelle de la carte: 
+min_val <- min(c(fr_map2015$`santé_psy_pct`, fr_map2021$`santé_psy_pct`), na.rm = TRUE)
+max_val <- max(c(fr_map2015$`santé_psy_pct`, fr_map2021$`santé_psy_pct`), na.rm = TRUE)
+mean_val<-mean(c(fr_map2015$`santé_psy_pct`, fr_map2021$`santé_psy_pct`),na.rm = TRUE)
+
+````
+
+
+````{r echo=TRUE}
+#Carte 2015
+carte_santépsy_2015<- ggplot(fr_map2015) +
+geom_sf(aes(fill = `santé_psy_pct`), color = "white", size = 0.1) +
+scale_fill_gradient2(
+      low = "#00441B",     
+      mid = "#fffb00",
+      high = "#97260e",     
+      na.value = "grey80",
+   midpoint = mean_val,
+   limits = c(min_val,max_val)) +
+    labs(
+      title = "En 2015",
+      fill = "Valeur en %"
+    ) +
+    theme_void()
+````
+
+
+````{r echo=TRUE}
+# Carte 2021
+carte_santépsy_2021<- ggplot(fr_map2021) +
+geom_sf(aes(fill = `santé_psy_pct`), color = "white", size = 0.1) +
+    scale_fill_gradient2(
+    low = "#00441B",
+    mid = "#fffb00",
+    high = "#97260e",
+    na.value = "grey80",
+    midpoint = mean_val,
+    limits = c(min_val,max_val) ) +
+    labs(
+      title="En 2021",
+      fill = "Valeur en %",
+      caption = "Source: Assurance Maladie"
+    ) +
+    theme_void()
+````
+
+
+````{r echo=TRUE, message=FALSE,warning=FALSE}
+  library(patchwork)
+````
+
+````{r fig.align='center', echo=TRUE}
+## Collage des cartes 2015 et 2021
+carte_santépsy_2015+carte_santépsy_2021+
+plot_annotation(
+  title ="Répartition des pathologies et des traitements psychiatriques par département: 2015 vs 2021"
+  )
+````
+
+###  Cartes : Évolution des pathologies et des traitements psychiatriques par département (2015-2021 et 2019-2021)
+
+````{r echo=TRUE, results='hide', message=FALSE}
+#Carte des difference 2021 :
+diff <- donnée_dep_2021 %>%
+    select(departement, valeur2021 = `santé psy`) %>%
+    left_join(donnée_dep_2015 %>% select(departement, valeur2015 = `santé psy`),
+    by = "departement") %>%
+    mutate(diff = valeur2021 - valeur2015, diff_pct=100 * diff / valeur2015)
+  
+ #Carte des difference 2019 :
+  données_dep_2019<-données_departementales %>% 
+  filter(Année==2019)
+  diff2<-donnée_dep_2021 %>% 
+  select(departement,valeur2021=`santé psy`) %>% 
+  left_join(données_dep_2019 %>% select(departement,valeur2019=`santé psy`),
+            by="departement") %>% 
+    mutate(diff2=valeur2021-valeur2019,diff_pct2=100*diff2/valeur2019)
+    fr_map_diff <- dep_fr %>%
+    left_join(diff, by = c("NAME_2" = "departement"))
+````
+
+
+````{r fig.align='center', echo=TRUE}
+# Construction de la carte : comparaison 2015 et 2021
+ggplot(fr_map_diff) +
+    geom_sf(aes(fill = diff_pct), color = "white", size = 0.1) +
+    scale_fill_gradient2(
+      low = "#006837",   
+      mid = " White", 
+      high = "#B10026", 
+      midpoint = 0,     
+      na.value = "grey80",
+      name = "Taux de variation en %"
+    ) +
+    labs(
+      title = "Évolution des pathologies et des traitements psychiatriques par département",
+      subtitle = "2015 vs 2021",
+      caption = "Source données: Assurance Maladie") +
+    theme_void()
+````
+
+
+````{r echo=TRUE, results='hide', message=FALSE}
+# Construction de la carte : comparaison 2019 et 2021
+#jointure données 
+ fr_map_diff2<-dep_fr %>% 
+    left_join(diff2,by=c("NAME_2"="departement"))
+````
+
+````{r fig.align='center',echo=TRUE}
+#Construction de la carte 
+ggplot(fr_map_diff2) +
+geom_sf(aes(fill = diff_pct2), color = "white", size = 0.1) +
+scale_fill_gradient2(
+      low = "#006837",   
+      mid = " White",     
+      high = "#B10026",  
+      midpoint = 0,
+      na.value = "grey80",
+      
+      name = "Taux de variation en %"
+    ) +
+    labs(
+      title = "Évolution des pathologies et des traitements psychiatriques par département",
+      subtitle = "2019 vs 2021",
+      caption = "Source données: Assurance Maladie") +
+    theme_void()
+````
+
+### d. Facteurs socio-économiques et démographiques
+
+### Relation entre la part d'agriculteurs et l'indicateur de santé mentale régionale
+
+````{r echo=TRUE, results='hide', message=FALSE}
+#Transformation du jeu de données en format long pour la visualisation
+  
+df_long_regional <- Données_régionnales2 %>%
+    pivot_longer(
+      cols = c(`Agriculteurs`,`santé_mentale`),
+      names_to = "indicateur",
+      values_to = "valeur")
+  
+  # Standardisation des variables pour permettre leur comparaison
+  
+df_long_regional <- df_long_regional %>%
+    group_by(indicateur) %>%
+    mutate(valeur_norm =scales::rescale(valeur, to = c(0, 100))) %>%
+    arrange(valeur_norm) %>% 
+    ungroup()
+  
+  #Renommer la legende de l'indicateur :
+df_long_regional <- df_long_regional %>%
+      mutate(indicateur = case_when(
+        indicateur %in% c("santé_mentale", "sante_mentale") 
+        ~ "Pathologies et traitements psychiatriques",
+        indicateur == "Agriculteurs" ~ "Agriculteurs",
+        TRUE ~ indicateur
+        ))
+````
+````{r echo=TRUE,fig.align='center'}
+#Construction du graphique
+ggplot(df_long_regional, aes(
+  x=fct_reorder(`Région`, valeur_norm),y = valeur_norm, fill=indicateur)
+  )+
+  geom_bar(stat="identity",position="dodge")+
+   labs(
+    title = "Part d'agriculteurs et indicateur de santé mentale par région",
+    x = ' ',
+    y = "Taux normalisé",
+    fill = " ",
+    caption="Source: Données INSEE et Assurance maladie" )+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
+          plot.margin = margin(10, 10, 10, 10))
+````
+
+### Compositions familiales et indicteur de santé mentale à l'echelle départementale
+
+### couples avec enfants vs couples sans enfants
+
+````{r echo=TRUE, results='hide', message=FALSE}
+# Graph relation avec "couple avec enfants"
+
+couple_avec_enfant<- ggplot(données_departementales)+
+  geom_point(aes(x = `Couple avec enfants`, y =`santé psy`))+
+  geom_smooth(aes(x = `Couple avec enfants`, y = `santé psy`), method = "lm")+
+   labs( 
+     y="Pathologies psychiatriques",
+       x="Couples avec enfants")
+
+# Graph relation avec "couple sans enfants"
+couple_sans_enfant<-ggplot(données_departementales)+
+  geom_point(aes(x = `Couple sans enfant`, y =`santé psy`))+
+  geom_smooth(aes(x = `Couple sans enfant`, y = `santé psy`), method = "lm")+
+    labs( 
+      y="Indicateur de santé mentale",
+      x="Couples sans enfant"
+    )
+````
+````{r message=FALSE,warning=FALSE}
+#Collage des graphiques
+couple_avec_enfant+couple_sans_enfant+
+plot_annotation(
+  title = "Relation entre la composition familiale et l'indicateur de santé mentale"
+  )
+````
+
+###  Familles monoparentales
+
+````{r warning=FALSE,message=FALSE}
+#Construction du graphique  
+ggplot(données_departementales)+
+  geom_point(aes(x = `Familles monoparentales`, y =`santé psy`))+
+geom_smooth(aes(x = `Familles monoparentales`, y = `santé psy`), method = "lm")+
+    labs(
+      title = "Relation entre le nombre de familles monoparentales et l'indicateur de santé mentale",
+      y='Indicateur de santé mentale',
+      caption = "Source: Données de l'INSEE et de l'Assurance maladie"
+      )
+````
+
+### Isolement et santé mentale à l'echelle départementale
+
+````{r echo=TRUE, results='hide', message=FALSE}
+ #Echelle de la carte:
+fr_map<-fr_map %>% 
+mutate(`Personne_seul_pct`=`Personne seul`*100)
+  
+mean_val2<-mean(fr_map$`Personne_seul_pct`,na.rm = TRUE)
+min_val2<-min(fr_map$`Personne_seul_pct`,na.rm = T)
+max_val2<-max(fr_map$`Personne_seul_pct`,na.rm = T)
+  
+````
+
+````{r fig.align='center',echo=TRUE}
+#Construction de la carte 
+ggplot(fr_map) +geom_sf(aes(fill = `Personne_seul_pct`), color = "white", size = 0.1) +
+    scale_fill_gradient2(
+      low = "#00441B",      
+      mid = "#fffb00",
+      high = "#97260e", 
+      midpoint = mean_val2,
+      limits = c(min_val2,max_val2)) +
+    labs(
+      title = "Répartition moyenne des personnes vivant seules par département",
+      fill = "Valeur en %",
+      caption="Source données : Recensement de la population - INSEE"
+    ) +
+    theme_void()
+````
+  
+### Relation entre le nombre de célibataires et l'indicateur à l'echelle départementale
+
+````{r warning=FALSE,message=FALSE}
+  #Construction du graphique
+ggplot(données_departementales)+
+  geom_point(aes(x = `Statut célibataire`, y =`santé psy`))+
+  geom_smooth(aes(x = `Statut célibataire`, y = `santé psy`), method = "lm")+
+    labs(
+      title = "Relation entre nombre de célibataires et l'indicateur de santé mentale",
+      x="Nombre de célibataires par département",
+      y='Indicateur de santé mentale',
+      caption = "Source: Données de l'INSEE et Assurance maladie"
+      )
+````
+
+### Isolement selon le genre : hommes seuls vs femmes seules
+
+````{r warning=FALSE,message=FALSE}
+#Construction du graphique
+ggplot(données_departementales) +
+    geom_point(aes(x = `Homme seul`, y = `santé psy`, color = "Hommes")) +
+    geom_smooth(aes(x = `Homme seul`, y = `santé psy`, 
+                    color = "Hommes"), method = "lm",se=FALSE) +
+    
+    geom_point(aes(x = `Femme seule`, y = `santé psy`,
+                   color = "Femmes")) +
+    geom_smooth(aes(x = `Femme seule`, y = `santé psy`, 
+                    color = "Femmes"), method = "lm", se=FALSE) +
+    scale_color_manual(
+      name = "Genre",
+      values = c("Hommes" = "blue", "Femmes" = "red")
+    ) +
+    labs(
+      title = "Relation entre le genre et l'indicateur de santé mentale",
+      x = "Personnes seules par genre",
+      y = "Indicateur de santé mentale",
+      caption = "Source : Données INSEE et Assurance maladie"
+    )
+````
+
+### Relation entre l'âge moyen et la prévalence psychiatrique départementale
+
+````{r warning=FALSE,message=FALSE}
+#Construction du graphique
+ ggplot(données_departementales)+
+  geom_point(aes(x = `Age moyen`, y =`santé psy`))+
+  geom_smooth(aes(x = `Age moyen`, y = `santé psy`), method = "lm")+
+  labs(
+    title="Relation entre âge moyen départemental et l'indicateur de santé mentale",
+     y="Indicateur de santé mentale",
+     x="Age moyen par département",
+      caption = "Source: Données de l'INSEE et Assurance maladie"
+        )
+````
+
+### Carte de la Densité médicale psychiatrique
+
+````{r echo=TRUE, results='hide', message=FALSE}
+ #Echelle:
+mean_val3<-mean(fr_map$`Densité psychiatrique (pour 100 000)`,na.rm = TRUE)
+min_val3<-min(fr_map$`Densité psychiatrique (pour 100 000)`,na.rm = TRUE)
+max_val3<-max(fr_map$`Densité psychiatrique (pour 100 000)`,na.rm = TRUE)
+````
+
+````{r fig.align='center',echo=TRUE}
+#Construction de la carte
+ggplot(fr_map) +
+  geom_sf(aes(fill = `Densité psychiatrique (pour 100 000)`),
+          color = "white", size = 0.1) +
+    scale_fill_gradient2(
+      low = "#00441B", 
+      mid = "#fffb00",
+      high = "#97260e",      
+      midpoint = mean_val3,
+      limits = c(min_val3,max_val3)) +
+    labs(
+      title = "Densité médicale en psychiatrie (pour 100 000 habitants) par département",
+      fill = "Pour 100 000 habitants",
+      caption ="Source données: DREES"
+    ) +
+    theme_void()
+````
+
+### Evoltuion de la densité médicale psychiatrique: 2019 vs 2021
+
+````{r echo=TRUE, results='hide', message=FALSE}
+#Jointure donnée 2019 et 2021 
+evolution_med<-données_dep_2019 %>% 
+    select(departement, densite_2019=`Densité psychiatrique (pour 100 000)`) %>% 
+    left_join(donnée_dep_2021 %>% 
+    select(departement,densite_2021=`Densité psychiatrique (pour 100 000)`), 
+    by="departement") %>% 
+  
+    mutate(diff_densite=densite_2021-densite_2019,
+           var_densite=diff_densite*100/densite_2019)
+
+  fr_map_evol_med <- dep_fr %>%
+  left_join(evolution_med, by = c("NAME_2" = "departement"))  
+````
+
+````{r fig.align='center',echo=TRUE}
+#Construction de la carte 2019-2021
+ggplot(fr_map_evol_med) +
+  geom_sf(aes(fill = var_densite), color = "white", size = 0.1) +
+  scale_fill_gradient2(
+    low = "#006837",
+    mid = " White", 
+    high = "#B10026",  
+    midpoint = 0,      
+    na.value = "grey80",
+      name = "Taux de variation en %"
+    ) +
+    labs(
+      title = "Évolution de la densité médicale en psychiatrie par département",
+      subtitle = "2019-2021",
+      caption = "Source données: DREES "
+      ) +
+    theme_void()
+  
+  #Evolution de la densité 2015-2021
+  evolution_med_2015<-donnée_dep_2015 %>% 
+    select(departement, densite_2015=`Densité psychiatrique (pour 100 000)`) %>% 
+    left_join(donnée_dep_2021 %>% 
+    select(departement,densite_2021=`Densité psychiatrique (pour 100 000)`),
+        by="departement") %>% 
+
+    mutate(diff_densite2=densite_2021-densite_2015,
+           var_densite2=100*(diff_densite2/densite_2015))
+
+  fr_map_evol_med2<-dep_fr %>% 
+  left_join(evolution_med_2015,by=c("NAME_2"="departement"))
+  
+  #Construction de la carte 2015-2021
+  ggplot(fr_map_evol_med2)+
+    geom_sf(aes(fill=var_densite2), color="white", size=0.1)+
+    scale_fill_gradient2(
+      low = "#006837",
+      mid = "white",
+      high= "#B10026",
+      midpoint = 0,
+      na.value="grey80",
+      name="Taux de variation en %")+
+    labs(
+      title="Evolution de la densité psychiatrique par departement",
+         subtitle = "2015-2021",
+         caption="Source données: DREES "
+      ) +
+    theme_void()
+````

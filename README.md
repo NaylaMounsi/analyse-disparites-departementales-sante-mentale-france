@@ -42,7 +42,7 @@ Cette étude vise à identifier la contribution des facteurs socio-économiques 
 ### Variable dépendante
 Indicateur de santé mentale départemental construit à partir : 
 * des diagnostics psychiatriques (Assurance Maladie)
-* de la consommation de psychotropes hors diagnostic 
+* de la consommation de psychotropes (hors diagnostic) 
 * rapporté à la population totale (INSEE)
 
   

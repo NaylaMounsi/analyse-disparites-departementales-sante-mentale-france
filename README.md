@@ -52,7 +52,7 @@ Indicateur de santé mentale départemental construit à partir :
 * **Limite liée au périmètre de l’étude** :
   * indicateur limité aux individus enregistrés par le régime obligatoire pouvant occulter la santé réelle de la population (non prise en charge ou orientée vers des traitements alternatifs)
   
-### Modèles économétriques 
+## Modèles économétriques 
 * Régression en panel – Estimateur Between (BE) 
   * Permet de capter les effets des différences moyennes *entre* les départements.
   * Justifiée par de faibles variations intra-départementales sur la période étudiée.
@@ -60,19 +60,19 @@ Indicateur de santé mentale départemental construit à partir :
 * Régression linéaire (choc exogène Covid)
   * Analyse l’impact de la crise sanitaire sur la variabilité des coefficients
 
-#### Traitement de la multicolinéarité
+### Traitement de la multicolinéarité
 * Séparation en deux modèles :
   * socio-démographique
   * économique et sanitaire
 * ACP pour synthétiser les structures des catégories-socioprofessionnelles.
   
-#### Tests de robustesse
+### Tests de robustesse
 Vérification des hypothèses classiques : 
 * linéarité
 * homoscédasticité
 * normalité des résidus 
 
-### Résultats principaux
+## Résultats principaux
 
 
 Des disparités significatives reposant sur une combinaison de facteurs structurels et conjoncturels :

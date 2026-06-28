@@ -14,7 +14,7 @@
 ---
 
 ## Contexte du projet
-Erigée en « Grande cause nationale » en 2022, la santé mentale a peu à peu gagné du terrain dans les préoccupations publiques en raison de ses effets sur la qualité de vie, l’insertion socio-professionnelle et les dépenses de santé.
+Érigée en « Grande cause nationale » en 2022, la santé mentale a peu à peu gagné du terrain dans les préoccupations publiques en raison de ses effets sur la qualité de vie, l’insertion socio-professionnelle et les dépenses de santé.
 
 Dans un contexte de progression des troubles psychiatriques, la crise sanitaire s’est imposée comme un facteur aggravant d’un phénomène hétérogènement réparti sur le territoire national.
 
@@ -35,7 +35,7 @@ Cette étude vise à identifier la contribution des facteurs socio-économiques 
 
 ### Traitement des données 
 * Passage d'une échelle régionale (faibles effectifs) à une échelle départementale
-* Construction d'une base de donnée unique par fusion des sources Assurance Maladie,INSEE et DREES
+* Construction d'une base de données unique par fusion des sources Assurance Maladie,INSEE et DREES
 * Traitement des données manquantes lié à la rupture de structure des données INSEE en 2016, par interpolation à partir des données des années 2017 et 2019 (tendance annuelle stable)
 * Standardisation des variables pour permettre les comparaisons entre les territoires
 
@@ -47,7 +47,7 @@ Indicateur de santé mentale départemental construit à partir :
 
   
 * **Avantage** :
-  * Fiabilité des données médico-administratives des données officielles, éviction des biais relatif aux enquêtes déclarative
+  * Fiabilité des données médico-administratives issues des données officielles, éviction des biais relatif aux enquêtes déclaratives
   * vérification anti-double comptage.
 * **Limite liée au périmètre de l’étude** :
   * indicateur limité aux individus enregistrés par le régime obligatoire pouvant occulter la santé réelle de la population (non prise en charge ou orientée vers des traitements alternatifs)
@@ -90,7 +90,7 @@ Des disparités significatives reposant sur une combinaison de facteurs structur
 
 
 <details>
-<summary>Effet conjoncturel du covid-19</summary>
+<summary>Effet conjoncturel de la Covid-19</summary>
 
  
 ![graph](images/effet_covid.png)

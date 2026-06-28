@@ -35,7 +35,7 @@ Cette étude vise à identifier la contribution des facteurs socio-économiques 
 
 ### Traitement des données 
 * Passage d'une échelle régionale (faibles effectifs) à une échelle départementale
-* Construction d'une base de données unique par fusion des sources Assurance Maladie,INSEE et DREES
+* Construction d'une base de données unique par fusion des sources Assurance Maladie, INSEE et DREES
 * Traitement des données manquantes lié à la rupture de structure des données INSEE en 2016, par interpolation à partir des données des années 2017 et 2019 (tendance annuelle stable)
 * Standardisation des variables pour permettre les comparaisons entre les territoires
 
@@ -47,7 +47,7 @@ Indicateur de santé mentale départemental construit à partir :
 
   
 * **Avantage** :
-  * Fiabilité des données médico-administratives issues des données officielles, éviction des biais relatif aux enquêtes déclaratives
+  * Fiabilité des données médico-administratives issues des données officielles, éviction des biais liés aux enquêtes déclaratives
   * vérification anti-double comptage.
 * **Limite liée au périmètre de l’étude** :
   * indicateur limité aux individus enregistrés par le régime obligatoire pouvant occulter la santé réelle de la population (non prise en charge ou orientée vers des traitements alternatifs)
@@ -55,7 +55,7 @@ Indicateur de santé mentale départemental construit à partir :
 ### Modèles économétriques 
 * Régression en panel – Estimateur Between (BE) 
   * Permet de capter les effets des différences moyennes *entre* les départements.
-  * Justifiée par de faibles variations intra-départementales au cours du temps.
+  * Justifiée par de faibles variations intra-départementales sur la période étudiée.
 
 * Régression linéaire (choc exogène Covid)
   * Analyse l’impact de la crise sanitaire sur la variabilité des coefficients
@@ -100,4 +100,4 @@ Des disparités significatives reposant sur une combinaison de facteurs structur
 
 ## Codes
 - script stata : [script_santé_mentale.do](./script_santé_mentale.do)
-- Code R (Rmarkdown) : [Rmarkdown-sante mentale-analyse descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descriptive.pdf)
+- Code R (Rmarkdown) : [analyse descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descriptive.pdf)

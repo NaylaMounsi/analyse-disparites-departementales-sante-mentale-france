@@ -76,12 +76,28 @@ Vérification des hypothèses classiques :
 
 
 Des disparités significatives reposant sur une combinaison de facteurs structurels et conjoncturels :
-* **Facteurs structurels** :
+
+
+<details>
+<summary>Facteurs structurels</summary>
+
+ 
+![graph](images/situation_disparite_dep_fr.png)
   * un clivage entre territoires ruraux, vieillissant et moins attractifs et les espaces urbains, plus dynamique.
   * l’âge de la population locale et le contexte économique s’impose comme les facteurs majeurs des différences localisé en santé psychiatrique.
   * isolement social : des taux plus élevés observés dans les régions abritant le plus de célibataire, contrairement aux territoires concentrant le plus de couples.
-* **Effet conjoncturel du covid-19** :
-  * Impact aggravant du contexte de crise sur les disparités préexistantes identifié avec une hausse marquée des troubles et des traitements, concentrée entre 2019 et 2021. 
+</details>
 
 
+<details>
+<summary>Effet conjoncturel du covid-19</summary>
 
+ 
+![graph](images/effet_covid.png)
+
+  * Impact aggravant du contexte de la crise sur les disparités préexistantes identifiées avec une hausse marquée des troubles et des traitements, concentrée entre 2019 et 2021.
+</details>
+
+##Codes
+- script stata : [script_santé_mentale.do](./script_santé_mentale.do)
+- Code R (Rmarkdown) : [rmarkdown-sante-mentale-analyse-descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descriptive.pdf)

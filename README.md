@@ -98,6 +98,6 @@ Des disparités significatives reposant sur une combinaison de facteurs structur
   * Impact aggravant du contexte de la crise sur les disparités préexistantes identifiées avec une hausse marquée des troubles et des traitements, concentrée entre 2019 et 2021.
 </details>
 
-##Codes
+## Codes
 - script stata : [script_santé_mentale.do](./script_santé_mentale.do)
 - Code R (Rmarkdown) : [Rmarkdown-sante mentale-analyse descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descriptive.pdf)

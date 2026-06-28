@@ -100,4 +100,4 @@ Des disparités significatives reposant sur une combinaison de facteurs structur
 
 ##Codes
 - script stata : [script_santé_mentale.do](./script_santé_mentale.do)
-- Code R (Rmarkdown) : [rmarkdown-sante-mentale-analyse-descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descriptive.pdf)
+- Code R (Rmarkdown) : [rmarkdown-sante-mentale-analyse-descriptive (PDF)](./rmarkdown-sante-mentale-analyse-descritptive.pdf)

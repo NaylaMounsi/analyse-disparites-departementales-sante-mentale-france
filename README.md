@@ -70,7 +70,7 @@ Indicateur de santé mentale départemental construit à partir :
 Vérification des hypothèses classiques : 
 * linéarité
 * homoscédasticité
-* normalité des résidus 
+* normalité des résidus
 
 ## Résultats principaux
 

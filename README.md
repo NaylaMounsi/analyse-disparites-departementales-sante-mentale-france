@@ -1,4 +1,4 @@
-# Analyse des disparités départementales en santé mentale en France : déterminants structurels et effets de la pandémie de Covid-19
+# Analyse des disparités départementales en santé mentale en France : déterminants structurels et effets de la pandémie de COVID-19
 
 ---
 
@@ -25,12 +25,12 @@ Cette étude vise à identifier la contribution des facteurs socio-économiques 
     - Effectif de patients par pathologie, sexe, classe d’âge et territoire (département et région) - Assurance Maladie
     - Fichiers annuels localisés (revenu, pauvreté, chômage) et Recensement de la population (âge, structure des ménages, CSP) - INSEE 
     - Statistique Annuelle des Établissements de santé -SAE - DREES
-* **Années** : 2015,2017,2019,2021
+* **Années** : 2015, 2017, 2019, 2021
 * **Échantillon** : 384 observations totales
 
 ### Outils utilisés 
-* Excel (power query) : création de la base multi-sources et harmonisation des données
-* R : nettoyage, statistiques descriptives, cartographie et visualisation (package : tidyverse, ggplot2, sf,geodata)
+* Excel (Power Query) : création de la base multi-sources et harmonisation des données
+* R : nettoyage, statistiques descriptives, cartographie et visualisation (packages : tidyverse, ggplot2, sf, geodata)
 * Stata : modélisation économétrique (régression en panel, ACP et tests de robustesse)
 
 ### Traitement des données 
@@ -48,7 +48,7 @@ Indicateur de santé mentale départemental construit à partir :
   
 * **Avantage** :
   * Fiabilité des données médico-administratives issues des données officielles, éviction des biais liés aux enquêtes déclaratives
-  * vérification anti-double comptage.
+  * vérification de l'absence de double comptage.
 * **Limite liée au périmètre de l’étude** :
   * indicateur limité aux individus enregistrés par le régime obligatoire pouvant occulter la santé réelle de la population (non prise en charge ou orientée vers des traitements alternatifs)
   
@@ -58,13 +58,13 @@ Indicateur de santé mentale départemental construit à partir :
   * Justifiée par de faibles variations intra-départementales sur la période étudiée.
 
 * Régression linéaire (choc exogène Covid)
-  * Analyse l’impact de la crise sanitaire sur la variabilité des coefficients
+  * Analyse l’impact de la crise sanitaire sur l'indicateur de santé mentale
 
 ### Traitement de la multicolinéarité
 * Séparation en deux modèles :
   * socio-démographique
   * économique et sanitaire
-* ACP pour synthétiser les structures des catégories-socioprofessionnelles.
+* ACP pour synthétiser les structures des catégories socioprofessionnelles.
   
 ### Tests de robustesse
 Vérification des hypothèses classiques : 

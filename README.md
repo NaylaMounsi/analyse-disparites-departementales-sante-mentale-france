@@ -66,7 +66,7 @@ Indicateur de santé mentale départemental construit à partir :
   * économique et sanitaire
 * ACP pour synthétiser les structures des catégories socioprofessionnelles.
   
-### Tests de robustesse
+### Diagnostic du modèle
 Vérification des hypothèses classiques : 
 * linéarité
 * homoscédasticité

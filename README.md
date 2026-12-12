@@ -103,4 +103,4 @@ Des disparités significatives reposant sur une combinaison de facteurs structur
 - code R (Rmarkdown) : [analyse descriptive (PDF)](./Rmarkdown(pdf)-sante-mentale-analyse-descriptive.pdf)
   
 ## Rapport écrit complet
- **[Lire ou télécharger le rapport complet (PDF)](./Rapport_Analyse_Nayla_Mounsi_2026.pdf)**
+**[Lire ou télécharger le rapport complet (PDF)](./Rapport_d'analyse_disparités_départementales_en_santé_mentale_N.Mounsi.pdf)**
